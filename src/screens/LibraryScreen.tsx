@@ -1,205 +1,199 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Artwork } from '../components/Artwork';
+import React from 'react';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, radius, spacing } from '../theme';
+import type { Collection } from '../types';
+import { collections, tracks } from '../data/catalog';
 import { usePlayer } from '../context/PlayerContext';
-import { collections, trackById, tracks } from '../data/catalog';
-import { colors, radius } from '../theme';
-import type { Collection, LibraryFilter, UserPlaylist } from '../types';
+import { TrackRow } from '../components/TrackRow';
+import { Artwork } from '../components/Artwork';
+import { useSectionActions, type PageRoute } from './useSectionActions';
+import { PageOverlay } from './PageOverlay';
 
-const filters: LibraryFilter[] = ['All', 'Playlists', 'Albums', 'Artists', 'Downloaded'];
+const FILTERS = ['Playlists', 'Songs', 'Albums', 'Artists'] as const;
+type Filter = (typeof FILTERS)[number];
 
-type Props = {
-  onOpenCollection: (collection: Collection) => void;
-  onOpenLiked: () => void;
-  onOpenDownloads: () => void;
-  onOpenPlaylist: (playlist: UserPlaylist) => void;
-  onCreatePlaylist: () => void;
-  onOpenSettings: () => void;
-};
+type Props = { onOpenCollection: (collection: Collection) => void };
 
-export function LibraryScreen({ onOpenCollection, onOpenLiked, onOpenDownloads, onOpenPlaylist, onCreatePlaylist, onOpenSettings }: Props) {
-  const { liked, downloads, playlists } = usePlayer();
-  const [filter, setFilter] = useState<LibraryFilter>('All');
-  const [sortRecent, setSortRecent] = useState(true);
-  const albums = collections.filter((item) => item.type === 'album');
-  const artists = useMemo(() => {
-    const map = new Map<string, typeof tracks[number]>();
-    tracks.forEach((track) => map.set(track.artist, track));
-    return [...map.entries()];
-  }, []);
-  const show = (type: LibraryFilter) => filter === 'All' || filter === type;
-  const sortedPlaylists = [...playlists].sort((a, b) => sortRecent ? b.createdAt - a.createdAt : a.name.localeCompare(b.name));
+export function LibraryScreen({ onOpenCollection }: Props) {
+  const [filter, setFilter] = React.useState<Filter>('Playlists');
+  const [page, setPage] = React.useState<PageRoute | null>(null);
+  const actions = useSectionActions(setPage, onOpenCollection);
+  const { liked, downloads } = usePlayer();
+
+  const playlists = collections.filter((c) => c.type === 'playlist');
+  const albums = collections.filter((c) => c.type === 'album');
+  const artists = Array.from(new Set(tracks.map((t) => t.artist)));
+  const likedTracks = tracks.filter((t) => liked.has(t.id));
+  const downloadedIds = Object.entries(downloads)
+    .filter(([, v]) => Boolean(v))
+    .map(([k]) => k);
+  const downloadedTracks = tracks.filter((t) => downloadedIds.includes(t.id));
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable style={styles.avatar} onPress={onOpenSettings}><Text style={styles.avatarText}>A</Text></Pressable>
+    <View style={styles.root}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>Your Library</Text>
-        <Pressable style={styles.headerIcon} onPress={onCreatePlaylist}><Ionicons name="add" size={28} color={colors.text} /></Pressable>
-      </View>
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-          {filters.map((item) => (
-            <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filter, filter === item && styles.filterActive]}>
-              <Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text>
+
+        <Pressable style={styles.tonightCard} onPress={() => setPage({ id: 'downloaded-songs' })} accessibilityRole="button">
+          <Image source={require('../../assets/icons/png/floppy.png')} style={styles.tonightIcon} />
+          <View style={styles.tonightText}>
+            <Text style={styles.tonightTitle}>Available tonight</Text>
+            <Text style={styles.tonightSub}>
+              {downloadedTracks.length > 0
+                ? `${downloadedTracks.length} saved · offline-ready`
+                : 'Save tracks and they live here'}
+            </Text>
+          </View>
+          <Ionicons name="download-outline" size={20} color={colors.mint} />
+        </Pressable>
+
+        <View style={styles.filters}>
+          {FILTERS.map((f) => (
+            <Pressable
+              key={f}
+              onPress={() => setFilter(f)}
+              style={[styles.filterChip, filter === f && styles.filterChipOn]}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.filterText, filter === f && styles.filterTextOn]}>{f}</Text>
             </Pressable>
           ))}
-        </ScrollView>
-      </View>
-      <View style={styles.sortRow}>
-        <Pressable style={styles.sortButton} onPress={() => setSortRecent((value) => !value)}>
-          <Ionicons name="swap-vertical" size={16} color={colors.textMuted} />
-          <Text style={styles.sortText}>{sortRecent ? 'Recently added' : 'Alphabetical'}</Text>
-        </Pressable>
-        <Ionicons name="grid-outline" size={18} color={colors.textMuted} />
-      </View>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {show('Playlists') && (
-          <>
-            <LibraryRow
-              title="Liked songs"
-              subtitle={`${liked.size} songs`}
-              onPress={onOpenLiked}
-              leading={
-                <LinearGradient colors={['#5436D7', '#70F3B5']} style={styles.specialArt}>
-                  <Ionicons name="heart" size={27} color={colors.white} />
-                </LinearGradient>
-              }
-              pinned
-            />
-            <LibraryRow
-              title="Your downloads"
-              subtitle={`${Object.keys(downloads).length} songs · Offline`}
-              onPress={onOpenDownloads}
-              leading={
-                <View style={[styles.specialArt, styles.downloadArt]}>
-                  <Ionicons name="arrow-down" size={27} color={colors.ink} />
-                </View>
-              }
-              pinned={Object.keys(downloads).length > 0}
-            />
-            {sortedPlaylists.map((playlist) => {
-              const first = playlist.trackIds[0] ? trackById[playlist.trackIds[0]] : undefined;
-              return (
-                <LibraryRow
-                  key={playlist.id}
-                  title={playlist.name}
-                  subtitle={`Playlist · You · ${playlist.trackIds.length} songs`}
-                  onPress={() => onOpenPlaylist(playlist)}
-                  leading={<Artwork source={first?.artwork} size={68} radiusValue={11} icon="musical-notes" />}
-                />
-              );
-            })}
-            {!playlists.length && (
-              <Pressable style={styles.createCard} onPress={onCreatePlaylist}>
-                <View style={styles.createIcon}><Ionicons name="add" size={26} color={colors.mint} /></View>
-                <View style={{ flex: 1 }}><Text style={styles.createTitle}>Create your first playlist</Text><Text style={styles.createText}>Collect songs for every moment.</Text></View>
-              </Pressable>
+        </View>
+
+        {filter === 'Playlists' ? (
+          <View>
+            <Pressable style={styles.createRow} onPress={() => setPage({ id: 'create-playlist' })} accessibilityRole="button">
+              <View style={styles.createBadge}><Ionicons name="add" size={22} color={colors.ink} /></View>
+              <Text style={styles.createText}>Create playlist</Text>
+            </Pressable>
+            {playlists.length === 0 ? (
+              <EmptyBox title="No playlists yet" body="Build one and it shows up here — paint included." />
+            ) : (
+              playlists.map((c) => (
+                <Pressable key={c.id} style={styles.collectionRow} onPress={() => onOpenCollection(c)} accessibilityRole="button">
+                  <Artwork source={c.artwork} size="row" />
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle} numberOfLines={1}>{c.title}</Text>
+                    <Text style={styles.rowSub} numberOfLines={1}>{c.trackIds.length} tracks</Text>
+                  </View>
+                </Pressable>
+              ))
             )}
-          </>
-        )}
-        {show('Albums') && albums.map((album) => (
-          <LibraryRow
-            key={album.id}
-            title={album.title}
-            subtitle={`Album · ${album.owner}`}
-            onPress={() => onOpenCollection(album)}
-            leading={<Artwork source={album.artwork} size={68} radiusValue={11} />}
-          />
-        ))}
-        {show('Artists') && artists.map(([artist, track]) => {
-          const album = albums.find((item) => item.owner === artist);
-          return (
-            <LibraryRow
-              key={artist}
-              title={artist}
-              subtitle="Artist"
-              onPress={() => album && onOpenCollection(album)}
-              leading={<Artwork source={track.artwork} size={68} radiusValue={34} />}
-            />
-          );
-        })}
-        {filter === 'Downloaded' && Object.keys(downloads).length === 0 && (
-          <View style={styles.empty}>
-            <View style={styles.emptyIcon}><Ionicons name="cloud-download-outline" size={37} color={colors.mint} /></View>
-            <Text style={styles.emptyTitle}>Your offline music lives here</Text>
-            <Text style={styles.emptyText}>Tap the download icon on any song to listen without a connection.</Text>
+            <Pressable style={styles.createRow} onPress={() => setPage({ id: 'liked-songs' })} accessibilityRole="button">
+              <View style={[styles.createBadge, { backgroundColor: colors.inkSoft }]}>
+                <Ionicons name="heart" size={18} color={colors.mint} />
+              </View>
+              <Text style={styles.createText}>Liked songs · {likedTracks.length}</Text>
+            </Pressable>
           </View>
-        )}
-        {filter === 'Downloaded' && Object.keys(downloads).length > 0 && tracks.filter((track) => downloads[track.id]).map((track) => (
-          <LibraryRow
-            key={track.id}
-            title={track.title}
-            subtitle={`Downloaded · ${track.artist}`}
-            onPress={() => onOpenDownloads()}
-            leading={<Artwork source={track.artwork} size={68} radiusValue={11} />}
-          />
-        ))}
+        ) : null}
+
+        {filter === 'Songs' ? (
+          tracks.length === 0 ? (
+            <EmptyBox title="No songs" body="Your tracks will list here." />
+          ) : (
+            tracks.map((t) => (
+              <TrackRow key={t.id} track={t} onPress={() => actions.playTrack(t, tracks)} />
+            ))
+          )
+        ) : null}
+
+        {filter === 'Albums' ? (
+          albums.length === 0 ? (
+            <EmptyBox title="No albums" body="Albums you save land here." />
+          ) : (
+            albums.map((c) => (
+              <Pressable key={c.id} style={styles.collectionRow} onPress={() => onOpenCollection(c)} accessibilityRole="button">
+                <Artwork source={c.artwork} size="row" />
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{c.title}</Text>
+                  <Text style={styles.rowSub} numberOfLines={1}>{c.subtitle}</Text>
+                </View>
+              </Pressable>
+            ))
+          )
+        ) : null}
+
+        {filter === 'Artists' ? (
+          artists.length === 0 ? (
+            <EmptyBox title="No artists" body="Follow artists to pin them here." />
+          ) : (
+            artists.map((name) => (
+              <Pressable key={name} style={styles.collectionRow} onPress={() => setPage({ id: 'artist', params: { name } })} accessibilityRole="button">
+                <View style={styles.artistDot}><Ionicons name="person" size={18} color={colors.mintDark} /></View>
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{name}</Text>
+                  <Text style={styles.rowSub}>{tracks.filter((t) => t.artist === name).length} tracks</Text>
+                </View>
+              </Pressable>
+            ))
+          )
+        ) : null}
+
+        <View style={{ height: 140 }} />
       </ScrollView>
+
+      {page ? <PageOverlay page={page} actions={actions} onClose={() => setPage(null)} /> : null}
     </View>
   );
 }
 
-function LibraryRow({
-  title,
-  subtitle,
-  leading,
-  onPress,
-  pinned,
-}: {
-  title: string;
-  subtitle: string;
-  leading: React.ReactNode;
-  onPress: () => void;
-  pinned?: boolean;
-}) {
+function EmptyBox({ title, body }: { title: string; body: string }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {leading}
-      <View style={styles.rowCopy}>
-        <Text numberOfLines={1} style={styles.rowTitle}>{title}</Text>
-        <View style={styles.rowMeta}>
-          {pinned && <Ionicons name="pin" size={12} color={colors.mint} />}
-          <Text numberOfLines={1} style={styles.rowSubtitle}>{subtitle}</Text>
-        </View>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
-    </Pressable>
+    <View style={styles.empty}>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyBody}>{body}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.ink },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 15, paddingBottom: 17, gap: 12 },
-  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
-  avatarText: { color: colors.ink, fontWeight: '900' },
-  title: { color: colors.text, fontWeight: '900', fontSize: 25, letterSpacing: -0.7, flex: 1 },
-  headerIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  filters: { paddingHorizontal: 20, gap: 8, paddingBottom: 14 },
-  filter: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  filterActive: { backgroundColor: colors.mint, borderColor: colors.mint },
-  filterText: { color: colors.text, fontSize: 12, fontWeight: '700' },
-  filterTextActive: { color: colors.ink },
-  sortRow: { paddingHorizontal: 20, paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sortButton: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 6 },
-  sortText: { color: colors.textMuted, fontSize: 11.5, fontWeight: '600' },
-  content: { paddingBottom: 42, paddingTop: 3 },
-  row: { paddingHorizontal: 20, minHeight: 82, flexDirection: 'row', alignItems: 'center', gap: 13 },
-  pressed: { opacity: 0.68 },
-  specialArt: { width: 68, height: 68, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  downloadArt: { backgroundColor: colors.mint },
-  rowCopy: { flex: 1 },
-  rowTitle: { color: colors.text, fontSize: 15.5, fontWeight: '700' },
-  rowMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 5 },
-  rowSubtitle: { color: colors.textMuted, fontSize: 11.5, flexShrink: 1 },
-  createCard: { marginHorizontal: 20, marginVertical: 8, borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  createIcon: { width: 48, height: 48, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(114,241,184,0.09)' },
-  createTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  createText: { color: colors.textMuted, fontSize: 11.5, marginTop: 3 },
-  empty: { alignItems: 'center', paddingHorizontal: 44, paddingTop: 70 },
-  emptyIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(114,241,184,0.08)' },
-  emptyTitle: { color: colors.text, fontSize: 19, fontWeight: '900', textAlign: 'center', marginTop: 20 },
-  emptyText: { color: colors.textMuted, fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginTop: 8 },
+  root: { flex: 1, backgroundColor: colors.ink },
+  scroll: { paddingTop: spacing.lg, paddingHorizontal: spacing.screen },
+  title: { color: colors.text, fontSize: 24, fontWeight: '800', marginBottom: spacing.md },
+  tonightCard: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: colors.surface, borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
+    padding: spacing.md, marginBottom: spacing.md,
+  },
+  tonightIcon: { width: 44, height: 44, borderRadius: radius.sm },
+  tonightText: { flex: 1, marginLeft: spacing.sm },
+  tonightTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  tonightSub: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  filters: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+  filterChip: {
+    borderRadius: 999, borderWidth: 1, borderColor: colors.line,
+    paddingHorizontal: 14, paddingVertical: 7,
+  },
+  filterChipOn: { backgroundColor: colors.mint, borderColor: colors.mint },
+  filterText: { color: colors.textMuted, fontSize: 12, fontWeight: '600' },
+  filterTextOn: { color: colors.ink },
+  createRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
+  createBadge: {
+    width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.mint,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  createText: { color: colors.text, fontSize: 14, fontWeight: '600', marginLeft: spacing.sm },
+  collectionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
+  rowText: { flex: 1, marginLeft: spacing.sm },
+  rowTitle: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  rowSub: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  artistDot: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  empty: { alignItems: 'center', paddingVertical: spacing.xl * 1.5 },
+  emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  emptyBody: { color: colors.textMuted, fontSize: 12, marginTop: spacing.sm, textAlign: 'center' },
 });
+
+export default LibraryScreen;
