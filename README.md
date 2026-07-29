@@ -47,6 +47,12 @@ cd android
 
 The resulting APK is at `android/app/build/outputs/apk/release/app-release.apk`.
 
+If you do not have the Android toolchain installed, the included `eas.json` can build an installable APK in Expo's Android build service:
+
+```bash
+npx eas-cli build --platform android --profile preview
+```
+
 ## Project structure
 
 - `App.tsx` — app shell, navigation, and modal orchestration
