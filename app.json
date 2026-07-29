@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Resonate",
+    "slug": "resonate-music",
+    "version": "1.0.0",
+    "description": "A polished native Android music player for discovering, streaming, saving and organizing a legal demo catalog.",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "resonate",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#07120F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.resonate.music"
+    },
+    "android": {
+      "package": "app.resonate.music",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#07120F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": true,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
