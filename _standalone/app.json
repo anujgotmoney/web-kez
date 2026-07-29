@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Resonate Sample",
+    "slug": "resonate-sample-standalone",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "resonatesample",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "icon": "./icon.png",
+    "splash": {
+      "image": "./icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#07120F"
+    },
+    "android": {
+      "package": "com.resonatestudio.resonate.sample",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#07120F",
+        "foregroundImage": "./adaptive-foreground.png",
+        "monochromeImage": "./adaptive-foreground.png"
+      },
+      "permissions": []
+    }
+  }
+}
