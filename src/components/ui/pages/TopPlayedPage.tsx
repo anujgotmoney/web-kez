@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { tracks } from '../../../data/catalog';
-import { PageShell, TrackListRow, PageProps, pageStyles } from './_shell';
+import { PageShell, TrackListRow, PageProps } from './_shell';
 import { colors } from '../../../theme';
 
 export default function TopPlayedPage({ goBack, actions }: PageProps) {

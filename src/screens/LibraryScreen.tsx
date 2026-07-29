@@ -79,7 +79,7 @@ export function LibraryScreen({ onOpenCollection }: Props) {
             ) : (
               playlists.map((c) => (
                 <Pressable key={c.id} style={styles.collectionRow} onPress={() => onOpenCollection(c)} accessibilityRole="button">
-                  <Artwork source={c.artwork} size="row" />
+                  <Artwork source={c.artwork} size={40} />
                   <View style={styles.rowText}>
                     <Text style={styles.rowTitle} numberOfLines={1}>{c.title}</Text>
                     <Text style={styles.rowSub} numberOfLines={1}>{c.trackIds.length} tracks</Text>
@@ -101,7 +101,7 @@ export function LibraryScreen({ onOpenCollection }: Props) {
             <EmptyBox title="No songs" body="Your tracks will list here." />
           ) : (
             tracks.map((t) => (
-              <TrackRow key={t.id} track={t} onPress={() => actions.playTrack(t, tracks)} />
+              <TrackRow key={t.id} track={t} contextIds={tracks.map((x) => x.id)} />
             ))
           )
         ) : null}
@@ -112,7 +112,7 @@ export function LibraryScreen({ onOpenCollection }: Props) {
           ) : (
             albums.map((c) => (
               <Pressable key={c.id} style={styles.collectionRow} onPress={() => onOpenCollection(c)} accessibilityRole="button">
-                <Artwork source={c.artwork} size="row" />
+                <Artwork source={c.artwork} size={40} />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle} numberOfLines={1}>{c.title}</Text>
                   <Text style={styles.rowSub} numberOfLines={1}>{c.subtitle}</Text>

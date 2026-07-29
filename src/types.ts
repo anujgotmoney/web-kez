@@ -38,6 +38,6 @@ export type UserPlaylist = {
   createdAt: number;
 };
 
-export type TabName = 'home' | 'search' | 'library';
+export type TabName = 'home' | 'search' | 'library' | 'profile';
 export type RepeatMode = 'off' | 'all' | 'one';
 export type LibraryFilter = 'All' | 'Playlists' | 'Albums' | 'Artists' | 'Downloaded';

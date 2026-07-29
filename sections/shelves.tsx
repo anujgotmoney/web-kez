@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, FlatList } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../src/theme';
 import { tracks, collections, quickPicks } from '../src/data/catalog';
 import { SAMPLE_TRACKS, GAMES, sampleAvailabilityNote } from '../src/data/GameData';

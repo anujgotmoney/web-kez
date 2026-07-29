@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { PageShell, Card, CardTitle, PageProps } from './_shell';
-import { colors, radius, spacing } from '../../../theme';
+import { colors, spacing } from '../../../theme';
 
 const LANGS = ['English', 'Hindi', 'Punjabi', 'Spanish', 'Japanese', 'Korean', 'French', 'Arabic'];
 

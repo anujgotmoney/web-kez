@@ -111,7 +111,7 @@ function ShelfCard({ item, actions, width }: { item: ShelfItem; actions: Section
       accessibilityRole="button"
     >
       <View>
-        <Artwork source={artwork} size="shelf" />
+        <Artwork source={artwork} size={width} />
         {item.badge ? (
           <View style={styles.badge}><Text style={styles.badgeText}>{item.badge}</Text></View>
         ) : null}

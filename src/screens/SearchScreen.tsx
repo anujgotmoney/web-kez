@@ -62,7 +62,6 @@ export function SearchScreen({ onOpenCollection }: Props) {
           ) : null}
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentStyle={styles.lensRow}>
           <View style={styles.lensRow}>
             {LENSES.map((l) => (
               <Pressable
@@ -80,7 +79,6 @@ export function SearchScreen({ onOpenCollection }: Props) {
               </Pressable>
             ))}
           </View>
-        </ScrollView>
 
         {lens === 'Stations' || lens === 'Daily mix' ? (
           <View>
@@ -103,7 +101,7 @@ export function SearchScreen({ onOpenCollection }: Props) {
           <View>
             <Text style={styles.groupTitle}>{q ? `Results for "${query}"` : 'Everything, A–Z'}</Text>
             {songHits.slice(0, 40).map((t) => (
-              <TrackRow key={t.id} track={t} onPress={() => actions.playTrack(t, songHits)} />
+              <TrackRow key={t.id} track={t} contextIds={songHits.map((x) => x.id)} />
             ))}
             {songHits.length === 0 ? (
               <Text style={styles.emptyText}>Nothing matches — try a mood instead.</Text>
@@ -116,7 +114,7 @@ export function SearchScreen({ onOpenCollection }: Props) {
             <Text style={styles.groupTitle}>Albums</Text>
             {albumHits.map((c) => (
               <Pressable key={c.id} style={styles.collectionRow} onPress={() => onOpenCollection(c)} accessibilityRole="button">
-                <Artwork source={c.artwork} size="row" />
+                <Artwork source={c.artwork} size={40} />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle} numberOfLines={1}>{c.title}</Text>
                   <Text style={styles.rowSub} numberOfLines={1}>{c.subtitle}</Text>

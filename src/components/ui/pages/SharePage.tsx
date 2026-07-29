@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, Share, StyleSheet, Text } from 'react-native';
 import { tracks } from '../../../data/catalog';
 import { PageShell, Card, CardTitle, PageProps } from './_shell';
-import { colors, radius, spacing } from '../../../theme';
+import { colors, spacing } from '../../../theme';
 
 export default function SharePage({ goBack, params }: PageProps) {
   const t = tracks.find((x) => x.id === params?.trackId) ?? tracks[0];

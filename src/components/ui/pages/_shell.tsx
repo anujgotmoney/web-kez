@@ -35,7 +35,7 @@ export function PageShell({ title, subtitle, onBack, children }: {
 export function TrackListRow({ track, onPress }: { track: Track; onPress?: () => void }) {
   return (
     <Pressable style={styles.trackRow} onPress={onPress} accessibilityRole="button">
-      <Artwork source={track.artwork} size="row" />
+      <Artwork source={track.artwork} size={44} />
       <View style={styles.trackMeta}>
         <Text style={styles.trackTitle} numberOfLines={1}>{track.title}</Text>
         <Text style={styles.trackArtist} numberOfLines={1}>{track.artist}</Text>
@@ -72,8 +72,6 @@ export function CardTitle({ children }: { children: React.ReactNode }) {
   return <Text style={styles.cardTitle}>{children}</Text>;
 }
 
-export const pageStyles = styles;
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
   header: {
@@ -107,5 +105,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: { color: colors.text, fontSize: 15, fontWeight: '700', marginBottom: spacing.sm },
 });
+
+export const pageStyles = styles;
 
 export default PageShell;
