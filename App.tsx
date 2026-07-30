@@ -13,10 +13,11 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { PlayerScreen } from './src/screens/PlayerScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
+import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { colors, radius, shadow } from './src/theme';
-import type { Collection, TabName, Track, UserPlaylist } from './src/types';
+import type { Collection, TabName, Track } from './src/types';
 
 type DetailRoute =
   | { type: 'collection'; id: string }
@@ -149,15 +150,10 @@ function ResonateApp() {
             <HomeScreen onOpenCollection={openCollection} onOpenSettings={() => setSettingsVisible(true)} />
           ) : tab === 'search' ? (
             <SearchScreen onOpenCollection={openCollection} onTrackMore={setTrackOptions} />
+          ) : tab === 'profile' ? (
+            <ProfileScreen onSignOut={() => setWelcomed(false)} />
           ) : (
-            <LibraryScreen
-              onOpenCollection={openCollection}
-              onOpenLiked={() => setDetailRoute({ type: 'liked' })}
-              onOpenDownloads={() => setDetailRoute({ type: 'downloads' })}
-              onOpenPlaylist={(playlist: UserPlaylist) => setDetailRoute({ type: 'playlist', id: playlist.id })}
-              onCreatePlaylist={() => launchCreatePlaylist()}
-              onOpenSettings={() => setSettingsVisible(true)}
-            />
+            <LibraryScreen onOpenCollection={openCollection} />
           )}
         </View>
         <MiniPlayer onOpen={() => setPlayerVisible(true)} />

@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Workflow files are owned by the repo owner (created via GitHub web UI);
+# the sandbox automation token cannot create/update files under .github/workflows.
+.github/workflows/

@@ -10,6 +10,7 @@ const items: { tab: TabName; label: string; icon: keyof typeof Ionicons.glyphMap
   { tab: 'home', label: 'Home', icon: 'home-outline', active: 'home' },
   { tab: 'search', label: 'Search', icon: 'search-outline', active: 'search' },
   { tab: 'library', label: 'Your Library', icon: 'albums-outline', active: 'albums' },
+  { tab: 'profile', label: 'Profile', icon: 'person-circle-outline', active: 'person-circle' },
 ];
 
 export function BottomBar({ tab, onChange }: Props) {

@@ -10,7 +10,7 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/branding/splash-icon.padded.png",
       "resizeMode": "contain",
       "backgroundColor": "#07120F"
     },
@@ -23,7 +23,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#07120F",
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/branding/adaptive-icon-foreground.padded.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
